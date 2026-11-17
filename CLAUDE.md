@@ -42,18 +42,21 @@ pre-commit and black are not checks and are not installed. The commands above ar
 
 ## Layout
 
-`src/prettytable/prettytable.py` is one 3350-line module. Its sections, with line numbers in
-`docs/explore-report.md`:
+`src/prettytable/prettytable.py` is a thin facade (about 110 lines): it re-exports every
+public and private name from the modules below, and holds `_warn_deprecation` and the module
+`__getattr__` (they must stay in its globals, which serve the old style constants). All
+files are under 600 lines.
 
-- Module head: imports, `OptionsType`, enums (`HRuleStyle`, `VRuleStyle`, `TableStyle`),
-  `_DEPRECATED_*` constants, type aliases, `ObservableDict`, `_get_size`.
-- `PrettyTable` class head: attribute annotations, `__init__`, dunders.
-- Banner sections inside `PrettyTable`: ATTRIBUTE VALIDATORS, ATTRIBUTE MANAGEMENT (the
-  properties), OPTION MIXER, PRESET STYLE LOGIC, DATA INPUT METHODS, MISC PUBLIC METHODS,
-  MISC PRIVATE METHODS, and the output sections PLAIN TEXT, CSV, JSON, HTML, LATEX and
-  MEDIAWIKI.
-- Module level after the class: UNICODE WIDTH FUNCTION (`_str_block_width`), TABLE FACTORIES
-  (`from_*`, `TableHandler`), `_warn_deprecation`, and the module `__getattr__`.
+- `_types.py`: license, enums (`HRuleStyle`, `VRuleStyle`, `TableStyle`), `_DEPRECATED_*`
+  constants, type aliases, `ObservableDict`, `_get_size`, `_str_block_width`, `OptionsType`.
+- `_base.py`: `_TableBase`, which only declares attributes (and, under `TYPE_CHECKING`,
+  cross-file method signatures) so mypy sees them in files that never assign them.
+- `PrettyTable` is built from mixins, one per file: `_validators.py`, `_properties_a.py`,
+  `_properties_b.py`, `_styles.py`, `_internals.py`, `_text.py`, `_formats.py` (CSV, JSON,
+  HTML, LaTeX, MediaWiki). The class itself (`__init__`, dunders, option mixer, data input,
+  `copy`, `get_formatted_string`) is in `_core.py`.
+- `_factories.py`: `from_*` and `TableHandler`.
 
-The plan to split it into files under 600 lines is in `docs/refactor-plan.md`. Until a move
-of that plan lands, the module is still a single file.
+Code that reads an attribute or calls a method defined in another file needs it declared in
+`_base.py`, or the mixin must inherit from the mixin that defines it. `PrettyTable.__module__`
+is `prettytable._core`. The plan that produced this layout is `docs/refactor-plan.md`.
