@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, cast
 
+from ._base import _TableBase
 from ._types import _DEPRECATED_ALL as _DEPRECATED_ALL
 from ._types import _DEPRECATED_DEFAULT as _DEPRECATED_DEFAULT
 from ._types import _DEPRECATED_DOUBLE_BORDER as _DEPRECATED_DOUBLE_BORDER
@@ -67,60 +68,7 @@ if TYPE_CHECKING:
     from ._types import OptionsType
 
 
-class PrettyTable:
-    _xhtml: bool
-    _align: dict[str, AlignType]
-    _valign: dict[str, VAlignType]
-    _min_width: dict[str, int]
-    _max_width: dict[str, int]
-    _min_table_width: int | None
-    _max_table_width: int | None
-    _fields: Sequence[str | None] | None
-    _title: str | None
-    _start: int
-    _end: int | None
-    _sortby: str | None
-    _reversesort: bool
-    _sort_key: Callable[[RowType], SupportsRichComparison]
-    _row_filter: Callable[[RowType], bool]
-    _header: bool
-    _use_header_width: bool
-    _header_style: HeaderStyleType
-    _border: bool
-    _preserve_internal_border: bool
-    _hrules: HRuleStyle
-    _vrules: VRuleStyle
-    _int_format: dict[str, str]
-    _float_format: dict[str, str]
-    _custom_format: dict[str, Callable[[str, Any], str]]
-    _padding_width: int
-    _left_padding_width: int | None
-    _right_padding_width: int | None
-    _vertical_char: str
-    _horizontal_char: str
-    _horizontal_align_char: str | None
-    _header_horizontal_char: str | None
-    _junction_char: str
-    _top_junction_char: str | None
-    _bottom_junction_char: str | None
-    _right_junction_char: str | None
-    _left_junction_char: str | None
-    _top_right_junction_char: str | None
-    _top_left_junction_char: str | None
-    _bottom_right_junction_char: str | None
-    _bottom_left_junction_char: str | None
-    _format: bool
-    _print_empty: bool
-    _oldsortslice: bool
-    _attributes: dict[str, str]
-    _escape_header: bool
-    _escape_data: bool
-    _style: TableStyle | None
-    orgmode: bool
-    _widths: list[int]
-    _hrule: str
-    _break_on_hyphens: bool
-
+class PrettyTable(_TableBase):
     def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
         """Return a new PrettyTable instance
 
@@ -246,26 +194,26 @@ class PrettyTable:
         self._none_format: dict[str, str | None] = ObservableDict()
         self._none_format.callback = self._remove_custom_format_callback
 
-        self._int_format: dict[str, str | None] = ObservableDict()
+        self._int_format = ObservableDict()
         self._int_format.callback = self._remove_custom_format_callback
 
-        self._float_format: dict[str, str | None] = ObservableDict()
+        self._float_format = ObservableDict()
         self._float_format.callback = self._remove_custom_format_callback
 
         self._custom_format: dict[str, Callable[[str, Any], str]] = ObservableDict()
         self._custom_format.callback = self._custom_format_callback
 
-        self._align: dict[str, str | None] = ObservableDict()
+        self._align = ObservableDict()
         self._align[BASE_ALIGN_VALUE] = "c"
         self._align.callback = self._align_callback
 
-        self._valign: dict[str, str | None] = ObservableDict()
+        self._valign = ObservableDict()
         self._valign.callback = self._valign_callback
 
-        self._max_width: dict[str, int | None] = ObservableDict()
+        self._max_width = ObservableDict()
         self._max_width.callback = self._max_width_callback
 
-        self._min_width: dict[str, int | None] = ObservableDict()
+        self._min_width = ObservableDict()
         self._min_width.callback = self._min_width_callback
 
         self._kwargs = {}
