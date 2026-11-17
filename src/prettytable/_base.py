@@ -53,8 +53,10 @@ if TYPE_CHECKING:
 class _TableBase:
     """Declares the attributes shared by the PrettyTable mixins, for mypy."""
 
+    _none_format: dict[str, str | None]
     _field_names: list[str]
     _rows: list[RowType]
+    _dividers: list[bool]
     _xhtml: bool
     _align: dict[str, AlignType]
     _valign: dict[str, VAlignType]
@@ -107,3 +109,7 @@ class _TableBase:
     _widths: list[int]
     _hrule: str
     _break_on_hyphens: bool
+
+    if TYPE_CHECKING:
+
+        def _column_specific_args(self) -> None: ...
