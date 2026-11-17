@@ -35,7 +35,7 @@ from typing import Any
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
     from _typeshed import SupportsRichComparison
 
@@ -43,6 +43,7 @@ if TYPE_CHECKING:
         AlignType,
         HeaderStyleType,
         HRuleStyle,
+        OptionsType,
         RowType,
         TableStyle,
         VAlignType,
@@ -109,7 +110,12 @@ class _TableBase:
     _widths: list[int]
     _hrule: str
     _break_on_hyphens: bool
+    rowcount: int  # served by PrettyTable.__getattr__
 
     if TYPE_CHECKING:
 
         def _column_specific_args(self) -> None: ...
+
+        def _get_options(self, kwargs: Mapping[str, Any]) -> OptionsType: ...
+
+        def _justify(self, text: str, width: int, align: AlignType) -> str: ...
