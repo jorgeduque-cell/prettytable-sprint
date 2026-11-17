@@ -31,161 +31,40 @@
 
 from __future__ import annotations
 
-from enum import IntEnum
-from functools import lru_cache
 from typing import Any, Literal, cast
+
+from ._types import _DEPRECATED_ALL as _DEPRECATED_ALL
+from ._types import _DEPRECATED_DEFAULT as _DEPRECATED_DEFAULT
+from ._types import _DEPRECATED_DOUBLE_BORDER as _DEPRECATED_DOUBLE_BORDER
+from ._types import _DEPRECATED_FRAME as _DEPRECATED_FRAME
+from ._types import _DEPRECATED_HEADER as _DEPRECATED_HEADER
+from ._types import _DEPRECATED_MARKDOWN as _DEPRECATED_MARKDOWN
+from ._types import _DEPRECATED_MSWORD_FRIENDLY as _DEPRECATED_MSWORD_FRIENDLY
+from ._types import _DEPRECATED_NONE as _DEPRECATED_NONE
+from ._types import _DEPRECATED_ORGMODE as _DEPRECATED_ORGMODE
+from ._types import _DEPRECATED_PLAIN_COLUMNS as _DEPRECATED_PLAIN_COLUMNS
+from ._types import _DEPRECATED_RANDOM as _DEPRECATED_RANDOM
+from ._types import _DEPRECATED_SINGLE_BORDER as _DEPRECATED_SINGLE_BORDER
+from ._types import BASE_ALIGN_VALUE as BASE_ALIGN_VALUE
+from ._types import AlignType as AlignType
+from ._types import HeaderStyleType as HeaderStyleType
+from ._types import HRuleStyle as HRuleStyle
+from ._types import ObservableDict as ObservableDict
+from ._types import RowType as RowType
+from ._types import TableStyle as TableStyle
+from ._types import VAlignType as VAlignType
+from ._types import VRuleStyle as VRuleStyle
+from ._types import _get_size as _get_size
+from ._types import _str_block_width as _str_block_width
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
-    from typing import Final, TypeAlias, TypedDict
 
     from _typeshed import SupportsRichComparison
     from typing_extensions import Self
 
-    class OptionsType(TypedDict):
-        title: str | None
-        start: int
-        end: int | None
-        fields: Sequence[str | None] | None
-        header: bool
-        use_header_width: bool
-        border: bool
-        preserve_internal_border: bool
-        sortby: str | None
-        reversesort: bool
-        sort_key: Callable[[RowType], SupportsRichComparison]
-        row_filter: Callable[[RowType], bool]
-        attributes: dict[str, str]
-        format: bool
-        hrules: HRuleStyle
-        vrules: VRuleStyle
-        int_format: str | dict[str, str] | None
-        float_format: str | dict[str, str] | None
-        custom_format: (
-            Callable[[str, Any], str] | dict[str, Callable[[str, Any], str]] | None
-        )
-        min_table_width: int | None
-        max_table_width: int | None
-        padding_width: int
-        left_padding_width: int | None
-        right_padding_width: int | None
-        vertical_char: str
-        horizontal_char: str
-        horizontal_align_char: str
-        header_horizontal_char: str | None
-        junction_char: str
-        header_style: HeaderStyleType
-        xhtml: bool
-        print_empty: bool
-        oldsortslice: bool
-        top_junction_char: str
-        bottom_junction_char: str
-        right_junction_char: str
-        left_junction_char: str
-        top_right_junction_char: str
-        top_left_junction_char: str
-        bottom_right_junction_char: str
-        bottom_left_junction_char: str
-        align: dict[str, AlignType]
-        valign: dict[str, VAlignType]
-        min_width: int | dict[str, int] | None
-        max_width: int | dict[str, int] | None
-        none_format: str | dict[str, str | None] | None
-        escape_header: bool
-        escape_data: bool
-        break_on_hyphens: bool
-
-
-class HRuleStyle(IntEnum):
-    FRAME = 0
-    ALL = 1
-    NONE = 2
-    HEADER = 3
-
-
-class VRuleStyle(IntEnum):
-    FRAME = 0
-    ALL = 1
-    NONE = 2
-
-
-class TableStyle(IntEnum):
-    DEFAULT = 10
-    MSWORD_FRIENDLY = 11
-    PLAIN_COLUMNS = 12
-    MARKDOWN = 13
-    ORGMODE = 14
-    DOUBLE_BORDER = 15
-    SINGLE_BORDER = 16
-    RST = 17
-    RANDOM = 20
-
-
-# keep for backwards compatibility
-_DEPRECATED_FRAME: Final = 0
-_DEPRECATED_ALL: Final = 1
-_DEPRECATED_NONE: Final = 2
-_DEPRECATED_HEADER: Final = 3
-_DEPRECATED_DEFAULT: Final = TableStyle.DEFAULT
-_DEPRECATED_MSWORD_FRIENDLY: Final = TableStyle.MSWORD_FRIENDLY
-_DEPRECATED_PLAIN_COLUMNS: Final = TableStyle.PLAIN_COLUMNS
-_DEPRECATED_MARKDOWN: Final = TableStyle.MARKDOWN
-_DEPRECATED_ORGMODE: Final = TableStyle.ORGMODE
-_DEPRECATED_DOUBLE_BORDER: Final = TableStyle.DOUBLE_BORDER
-_DEPRECATED_SINGLE_BORDER: Final = TableStyle.SINGLE_BORDER
-_DEPRECATED_RANDOM: Final = TableStyle.RANDOM
-# --------------------------------
-
-BASE_ALIGN_VALUE: Final = "base_align_value"
-
-RowType: TypeAlias = list[Any]
-AlignType: TypeAlias = Literal["l", "c", "r"]
-VAlignType: TypeAlias = Literal["t", "m", "b"]
-HeaderStyleType: TypeAlias = Literal["cap", "title", "upper", "lower"] | None
-
-
-class ObservableDict(dict[str, Any]):
-    """A dictionary that notifies a callback when items are set or changed.
-
-    This dictionary subclass allows setting a callback function that will be
-    invoked whenever an item is set or its value changes. This is used to
-    maintain consistency between related format dictionaries.
-    """
-
-    def __init__(self, *args, **kwargs):
-        """Initialize the observable dictionary.
-
-        Arguments:
-            *args: Positional arguments passed to dict.__init__
-            **kwargs: Keyword arguments passed to dict.__init__
-        """
-        super().__init__(*args, **kwargs)
-        self.callback = None
-
-    def __setitem__(self, key: str, value: Any):
-        """Set an item and trigger callback if value changed.
-
-        Sets the item in the dictionary and calls the callback function
-        (if set) with the key, old value, and new value when the value
-        actually changes.
-
-        Arguments:
-            key: The dictionary key
-            value: The new value to set
-        """
-        old_value = self.get(key)
-        if self.callback is not None and old_value != value:
-            self.callback(key, old_value, value)
-        super().__setitem__(key, value)
-
-
-@lru_cache
-def _get_size(text: str) -> tuple[int, int]:
-    lines = text.split("\n")
-    height = len(lines)
-    width = max(_str_block_width(line) for line in lines)
-    return width, height
+    from ._types import OptionsType
 
 
 class PrettyTable:
@@ -3066,18 +2945,6 @@ class PrettyTable:
 
         lines.append("|}")
         return "\n".join(lines)
-
-
-##############################
-# UNICODE WIDTH FUNCTION     #
-##############################
-
-
-@lru_cache
-def _str_block_width(val: str) -> int:
-    import wcwidth
-
-    return wcwidth.width(val)
 
 
 ##############################
