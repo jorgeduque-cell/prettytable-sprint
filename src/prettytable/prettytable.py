@@ -35,6 +35,7 @@ from typing import Any, Literal, cast
 
 from ._properties_a import _PropertiesAMixin
 from ._properties_b import _PropertiesBMixin
+from ._styles import _StylesMixin
 from ._types import _DEPRECATED_ALL as _DEPRECATED_ALL
 from ._types import _DEPRECATED_DEFAULT as _DEPRECATED_DEFAULT
 from ._types import _DEPRECATED_DOUBLE_BORDER as _DEPRECATED_DOUBLE_BORDER
@@ -68,7 +69,7 @@ if TYPE_CHECKING:
     from ._types import OptionsType
 
 
-class PrettyTable(_PropertiesAMixin, _PropertiesBMixin):
+class PrettyTable(_StylesMixin, _PropertiesAMixin, _PropertiesBMixin):
     def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
         """Return a new PrettyTable instance
 
@@ -388,139 +389,6 @@ class PrettyTable(_PropertiesAMixin, _PropertiesBMixin):
             else:
                 options[option] = getattr(self, option)
         return cast("OptionsType", options)
-
-    ##############################
-    # PRESET STYLE LOGIC         #
-    ##############################
-
-    def set_style(self, style: TableStyle) -> None:
-        self._set_default_style()
-        self._style = style
-        if style == TableStyle.MSWORD_FRIENDLY:
-            self._set_msword_style()
-        elif style == TableStyle.PLAIN_COLUMNS:
-            self._set_columns_style()
-        elif style == TableStyle.MARKDOWN:
-            self._set_markdown_style()
-        elif style == TableStyle.ORGMODE:
-            self._set_orgmode_style()
-        elif style == TableStyle.DOUBLE_BORDER:
-            self._set_double_border_style()
-        elif style == TableStyle.SINGLE_BORDER:
-            self._set_single_border_style()
-        elif style == TableStyle.RST:
-            self._set_rst_style()
-        elif style == TableStyle.RANDOM:
-            self._set_random_style()
-        elif style != TableStyle.DEFAULT:
-            msg = "Invalid pre-set style"
-            raise ValueError(msg)
-
-    def _set_orgmode_style(self) -> None:
-        self.orgmode = True
-
-    def _set_markdown_style(self) -> None:
-        self.header = True
-        self.border = True
-        self._hrules = HRuleStyle.HEADER
-        self.padding_width = 1
-        self.left_padding_width = 1
-        self.right_padding_width = 1
-        self.vertical_char = "|"
-        self.junction_char = "|"
-        self._horizontal_align_char = ":"
-
-    def _set_rst_style(self) -> None:
-        self.header = True
-        self.border = True
-        self._hrules = HRuleStyle.ALL
-        self.padding_width = 1
-        self.left_padding_width = 1
-        self.right_padding_width = 1
-        self.vertical_char = "|"
-        self.junction_char = "+"
-        self.horizontal_char = "-"
-        self._horizontal_align_char = None
-        self.header_horizontal_char = "="
-
-    def _set_default_style(self) -> None:
-        self.header = True
-        self.border = True
-        self._hrules = HRuleStyle.FRAME
-        self._vrules = VRuleStyle.ALL
-        self.padding_width = 1
-        self.left_padding_width = 1
-        self.right_padding_width = 1
-        self.vertical_char = "|"
-        self.horizontal_char = "-"
-        self._horizontal_align_char = None
-        self.header_horizontal_char = None
-        self.junction_char = "+"
-        self._top_junction_char = None
-        self._bottom_junction_char = None
-        self._right_junction_char = None
-        self._left_junction_char = None
-        self._top_right_junction_char = None
-        self._top_left_junction_char = None
-        self._bottom_right_junction_char = None
-        self._bottom_left_junction_char = None
-
-    def _set_msword_style(self) -> None:
-        self.header = True
-        self.border = True
-        self._hrules = HRuleStyle.NONE
-        self.padding_width = 1
-        self.left_padding_width = 1
-        self.right_padding_width = 1
-        self.vertical_char = "|"
-
-    def _set_columns_style(self) -> None:
-        self.header = True
-        self.border = False
-        self.padding_width = 1
-        self.left_padding_width = 0
-        self.right_padding_width = 8
-
-    def _set_double_border_style(self) -> None:
-        self.horizontal_char = "═"
-        self.vertical_char = "║"
-        self.junction_char = "╬"
-        self.top_junction_char = "╦"
-        self.bottom_junction_char = "╩"
-        self.right_junction_char = "╣"
-        self.left_junction_char = "╠"
-        self.top_right_junction_char = "╗"
-        self.top_left_junction_char = "╔"
-        self.bottom_right_junction_char = "╝"
-        self.bottom_left_junction_char = "╚"
-
-    def _set_single_border_style(self) -> None:
-        self.horizontal_char = "─"
-        self.vertical_char = "│"
-        self.junction_char = "┼"
-        self.top_junction_char = "┬"
-        self.bottom_junction_char = "┴"
-        self.right_junction_char = "┤"
-        self.left_junction_char = "├"
-        self.top_right_junction_char = "┐"
-        self.top_left_junction_char = "┌"
-        self.bottom_right_junction_char = "┘"
-        self.bottom_left_junction_char = "└"
-
-    def _set_random_style(self) -> None:
-        # Just for fun!
-        import random
-
-        self.header = random.choice((True, False))
-        self.border = random.choice((True, False))
-        self._hrules = random.choice(list(HRuleStyle))
-        self._vrules = random.choice(list(VRuleStyle))
-        self.left_padding_width = random.randint(0, 5)
-        self.right_padding_width = random.randint(0, 5)
-        self.vertical_char = random.choice(r"~!@#$%^&*()_+|-=\{}[];':\",./;<>?")
-        self.horizontal_char = random.choice(r"~!@#$%^&*()_+|-=\{}[];':\",./;<>?")
-        self.junction_char = random.choice(r"~!@#$%^&*()_+|-=\{}[];':\",./;<>?")
-        self.preserve_internal_border = random.choice((True, False))
 
     ##############################
     # DATA INPUT METHODS         #
