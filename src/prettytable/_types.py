@@ -87,6 +87,7 @@ if TYPE_CHECKING:
         bottom_right_junction_char: str
         bottom_left_junction_char: str
         align: dict[str, AlignType]
+        header_align: dict[str, AlignType]
         valign: dict[str, VAlignType]
         min_width: int | dict[str, int] | None
         max_width: int | dict[str, int] | None

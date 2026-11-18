@@ -129,6 +129,19 @@ class _PropertiesAMixin(_ValidatorsMixin):
                 self._align[field_name] = self._align[BASE_ALIGN_VALUE]
         else:
             self.align = "c"
+        if old_names:
+            old_header_align = dict(self._header_align)
+            self._header_align.clear()
+            for key, value in old_header_align.items():
+                if key not in old_names:
+                    self._header_align[key] = value
+            for old_name, new_name in zip(old_names, val):
+                if old_name in old_header_align:
+                    self._header_align[new_name] = old_header_align[old_name]
+        elif BASE_ALIGN_VALUE in self._header_align:
+            base = self._header_align.pop(BASE_ALIGN_VALUE)
+            for field_name in self._field_names:
+                self._header_align[field_name] = base
         if self._valign and old_names:
             for old_name, new_name in zip(old_names, val):
                 self._valign[new_name] = self._valign[old_name]
@@ -176,6 +189,34 @@ class _PropertiesAMixin(_ValidatorsMixin):
                 self._align[field] = "c"
         else:
             self._align = {BASE_ALIGN_VALUE: "c"}
+
+    def _header_align_callback(self, field_name, old_value, new_value):
+        """Callback to validate values set through the header_align dict."""
+        self._validate_align(new_value)
+
+    @property
+    def header_align(self) -> dict[str, AlignType]:
+        """Controls alignment of the header row, per field
+        Arguments:
+
+        header_align - alignment, one of "l", "c", or "r". Fields without a
+        header_align fall back to their align. None clears the setting."""
+        return self._header_align
+
+    @header_align.setter
+    def header_align(self, val: AlignType | dict[str, AlignType] | None) -> None:
+        if isinstance(val, str):
+            self._validate_align(val)
+            if not self._field_names:
+                self._header_align[BASE_ALIGN_VALUE] = val
+            else:
+                for field in self._field_names:
+                    self._header_align[field] = val
+        elif isinstance(val, dict) and val:
+            for field, fval in val.items():
+                self._header_align[field] = fval
+        else:
+            self._header_align.clear()
 
     def _valign_callback(self, field_name, old_value, new_value):
         """Callback to call validators if dict attrs are modified.

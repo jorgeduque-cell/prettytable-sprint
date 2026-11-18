@@ -277,7 +277,11 @@ class _TextMixin(_InternalsMixin):
                 fieldname = fieldname[:width]
             bits.append(
                 " " * lpad
-                + self._justify(fieldname, width, self._align[field])
+                + self._justify(
+                    fieldname,
+                    width,
+                    self._header_align.get(field, self._align[field]),
+                )
                 + " " * rpad
             )
             if options["border"] or options["preserve_internal_border"]:

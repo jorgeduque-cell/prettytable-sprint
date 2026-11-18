@@ -60,6 +60,7 @@ class _TableBase:
     _dividers: list[bool]
     _xhtml: bool
     _align: dict[str, AlignType]
+    _header_align: dict[str, AlignType]
     _valign: dict[str, VAlignType]
     _min_width: dict[str, int]
     _max_width: dict[str, int]

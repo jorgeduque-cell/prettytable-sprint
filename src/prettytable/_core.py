@@ -179,6 +179,7 @@ class PrettyTable(
             "bottom_right_junction_char",
             "bottom_left_junction_char",
             "align",
+            "header_align",
             "valign",
             "max_width",
             "min_width",
@@ -203,6 +204,9 @@ class PrettyTable(
         self._align = ObservableDict()
         self._align[BASE_ALIGN_VALUE] = "c"
         self._align.callback = self._align_callback
+
+        self._header_align = ObservableDict()
+        self._header_align.callback = self._header_align_callback
 
         self._valign = ObservableDict()
         self._valign.callback = self._valign_callback
@@ -270,6 +274,7 @@ class PrettyTable(
             self._escape_header = True
 
         self._column_specific_args()
+        self.header_align = kwargs["header_align"]
 
         self._min_table_width = kwargs["min_table_width"] or None
         self._max_table_width = kwargs["max_table_width"] or None
