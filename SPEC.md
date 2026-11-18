@@ -17,17 +17,16 @@ aligned separately from the body.
 - Invalid values raise `ValueError`, validated like `align`.
 - `header_align` follows `align` through `field_names` renames, `copy()` and slicing.
   `del_column` and `add_autoindex` do not touch it.
-- Code goes in `_properties_a.py`, `_base.py`, `_core.py` and `_text.py`; tests go in a new
-  file under `tests/`.
+- Code goes in `_properties_a.py`, `_base.py`, `_core.py` and `_text.py`, plus `_types.py`
+  (the `header_align` key of `OptionsType`, which mypy needs); tests go in a new file under
+  `tests/`.
 
 ## Non-goals
 
 - HTML, LaTeX and MediaWiki output (`get_html_string`, `get_latex_string`,
   `get_mediawiki_string`) and CSV/JSON: they keep reading `align` only.
 - A `header_align` parameter on `add_column`, and any change to its defaults.
-- Documentation in `PRETTYTABLE.md`. TODO(owner): your last answer said to include all three
-  deliverables and also that documentation is a non-goal; I treated documentation as the
-  non-goal. Confirm.
+- Documentation in `PRETTYTABLE.md`: it is not updated as part of this issue.
 - Changing the default alignment or any existing `align` behaviour.
 - Editing committed tests under `tests/`.
 
