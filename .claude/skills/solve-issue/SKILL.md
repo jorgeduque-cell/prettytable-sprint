@@ -29,6 +29,6 @@ argument-hint: <issue-number>
    **STOP: do not commit until the engineer has read the diff against SPEC.md.**
    Then, on `main`, one commit per artifact, in this order:
    `git add SPEC.md docs/plan-issue-$ARGUMENTS.md && git commit -m "Add spec and plan for issue #$ARGUMENTS"`
-   `git add tests/test_issue_$ARGUMENTS.py && git commit -m "Add tests for issue #$ARGUMENTS"`
    `git add src && git commit -m "<summary> (issue #$ARGUMENTS)"`
+   `git add tests/test_issue_$ARGUMENTS.py && git commit -m "Add tests for issue #$ARGUMENTS"`
    Do not push.
