@@ -1,47 +1,69 @@
-# SPEC: from_html ragged rows (issue #474)
+# SPEC: header_vertical_char option and DokuWiki style (issue #145)
 
 ## What to build
 
-Fix the short-row padding in the HTML table handler (`_make_table_handler` in
-`_factories.py`) so that `from_html()`, `from_html_one()` and the deprecated `TableHandler`
-no longer raise `ValueError` on a row with fewer cells than the widest row.
+Add a `header_vertical_char` option and a built-in `TableStyle.DOKUWIKI`, so a table can be
+printed for DokuWiki (`^` between header cells, `|` between data cells).
 
-- The padding loop is off by one: `range(1, appends)` pads one cell too few, and none when
-  exactly one is missing. It must append exactly `appends` cells.
-- The padding value is `""` (empty string), not the current `"-"`.
-- The header row is padded like any other row. Padded header names go through the existing
-  `make_fields_unique`, so two missing header cells become `""` and `"'"`.
-- An empty `<tr></tr>` is padded like any other short row and yields a blank row of `""`
-  cells.
-- `max_row_width` is reset to 0 when a `</table>` is processed, so each table is padded only
-  to its own widest row. Without the reset the fix would add a spurious column to a later,
-  narrower table in the same HTML string.
-- Code goes in `src/prettytable/_factories.py` only; tests go in a new file under `tests/`.
+- `header_vertical_char` is `str | None`, default `None`. It follows `header_horizontal_char`:
+  constructor kwarg, property with setter, validated option, `get_string(...)` keyword, kept
+  by `copy()`.
+- Validation: `None` is accepted; any other value must pass `_validate_single_char` (exactly
+  one character). `""` and multi-character strings are rejected with the same error as the
+  other char options. The constructor does not turn `""` into `None`.
+- Behavior: when set, `header_vertical_char` replaces `vertical_char` in the header row for
+  every vertical separator: the left border, the separators between cells, the right border,
+  and the empty-table case. When `None`, the header row uses `vertical_char`, so existing
+  output is unchanged.
+- Only the character drawn changes. The existing logic that picks a vertical char or a space
+  (`border`, `vrules` ALL/FRAME/NONE, `preserve_internal_border`) stays as is; a position that
+  shows a space still shows a space.
+- The title row, data rows and hrule junctions keep using `vertical_char` and the junction
+  chars.
+- `TableStyle.DOKUWIKI`: header on, border on, `hrules` NONE, padding 1 on each side,
+  `vertical_char` `|`, `header_vertical_char` `^`. A two-column table prints as
+  `^ A ^ B ^` then `| 1 | 2 |`, with no rule lines. `_set_default_style` resets
+  `header_vertical_char` to `None`, so selecting another style clears it.
+- Files: `_types.py` (enum member `DOKUWIKI = 18`, the next free value below `RANDOM = 20`,
+  and `header_vertical_char` in `OptionsType`), `_base.py`, `_core.py`, `_properties_b.py`,
+  `_validators.py`, `_text.py`, `_styles.py`, and `PRETTYTABLE.md`. Docstrings in `_core.py` and `_text.py` list the new option.
+- `PRETTYTABLE.md` gets a section for the option and the DOKUWIKI style.
+- Tests go in a new file `tests/test_issue_145.py`.
 
 ## Non-goals
 
-- Changes to `PRETTYTABLE.md` or any changelog.
-- Changing `colspan` handling.
-- Changing nested-table handling.
-- Changing the error `from_html_one` raises when the HTML has several tables.
-- Any file other than `_factories.py` in `src/`. The deprecated `TableHandler` shares the
-  same code and is fixed without being touched.
+- Separate left and right header chars.
+- Changing the title row.
+- ColorTable themes.
+- CSV, JSON, HTML, LaTeX and MediaWiki output.
+- `from_*` factories.
+- The RANDOM style.
+- A changelog entry (the repository has none).
 - Editing committed tests under `tests/`.
 
 ## Acceptance criteria
 
-1. `from_html("<table><tr><th>a</th><th>b</th></tr><tr><td>1</td></tr></table>")` returns one
-   table with `field_names == ["a", "b"]` and `rows == [["1", ""]]`.
-2. A data row missing two or more cells is padded with `""` up to the table width.
-3. A header row shorter than the widest data row is padded with `""` names, made unique by
-   `make_fields_unique` (e.g. `["a", "", "'"]`).
-4. A table with no `<th>` row and ragged data rows pads every row to the widest one.
-5. An empty `<tr></tr>` in a table of width 2 yields the row `["", ""]`.
-6. In an HTML string with a 3-column table followed by a 2-column table, the second table
-   has 2 columns and no padded cells.
-7. A table with rows of equal width gives the same output as before the change.
-8. `from_html_one` on a ragged single table returns the padded table.
-9. `TableHandler` (deprecated) pads ragged rows the same way as `from_html`.
-10. All new tests live in a new file `tests/test_issue_474.py`; no committed test file is
+1. `PrettyTable(header_vertical_char="^").header_vertical_char == "^"`, and the default is
+   `None`.
+2. Setting `header_vertical_char` to `""` or to a multi-character string raises the same
+   error as `header_horizontal_char` does; setting it to `None` is accepted.
+3. With `header_vertical_char="^"`, a bordered table header row uses `^` for the left
+   border, every cell separator and the right border, and data rows still use `|`.
+4. With `header_vertical_char` unset, output is identical to the output before the change.
+5. With `vrules` FRAME, only the outer borders of the header row are `^` and inner positions
+   stay spaces.
+6. With `vrules` NONE, or `border=False`, the header row contains no `^`.
+7. With `preserve_internal_border=True` and `border=False`, the header row separators are `^`
+   and the outer positions stay spaces.
+8. A table with no field names and `header_vertical_char="^"` draws `^` in the header row.
+9. The title row still uses `vertical_char` when `header_vertical_char` is set.
+10. `get_string(header_vertical_char="^")` overrides the attribute for that call only.
+11. `copy()` keeps `header_vertical_char`.
+12. `set_style(TableStyle.DOKUWIKI)` on a two-column, one-row table yields exactly
+    `"^ A ^ B ^\n| 1 | 2 |"`.
+13. After `set_style(TableStyle.DOKUWIKI)` then `set_style(TableStyle.DEFAULT)`,
+    `header_vertical_char is None`.
+14. `PRETTYTABLE.md` documents the option and the DOKUWIKI style.
+15. All new tests live in a new file `tests/test_issue_145.py`; no committed test file is
     modified.
-11. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` all pass.
+16. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` all pass.
