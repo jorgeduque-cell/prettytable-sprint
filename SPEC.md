@@ -1,55 +1,47 @@
-# SPEC: header_align (issue #102)
+# SPEC: from_html ragged rows (issue #474)
 
 ## What to build
 
-Add a `header_align` option to `PrettyTable` so the header row of `get_string()` can be
-aligned separately from the body.
+Fix the short-row padding in the HTML table handler (`_make_table_handler` in
+`_factories.py`) so that `from_html()`, `from_html_one()` and the deprecated `TableHandler`
+no longer raise `ValueError` on a row with fewer cells than the widest row.
 
-- API shaped like `align`: a property with a setter that accepts a single value (`"l"`, `"c"`
-  or `"r"`), a dict per column, and item assignment `table.header_align["col"] = "l"`. It is
-  also a constructor kwarg. It is not a parameter of `add_column` or `add_autoindex`.
-- Header alignment of a column is `header_align[col]` if set, otherwise `align[col]`
-  (per-column fallback, not a global switch). So:
-  - only `align` set: it applies to header and body (the 3.3.0 behaviour);
-  - only `header_align` set: it applies to the header, the body is unchanged;
-  - both set: `header_align` for the header, `align` for the body.
-- `table.header_align = None` clears the configuration and returns to the fallback.
-- Invalid values raise `ValueError`, validated like `align`.
-- `header_align` follows `align` through `field_names` renames, `copy()` and slicing.
-  `del_column` and `add_autoindex` do not touch it.
-- Code goes in `_properties_a.py`, `_base.py`, `_core.py` and `_text.py`, plus `_types.py`
-  (the `header_align` key of `OptionsType`, which mypy needs); tests go in a new file under
-  `tests/`.
+- The padding loop is off by one: `range(1, appends)` pads one cell too few, and none when
+  exactly one is missing. It must append exactly `appends` cells.
+- The padding value is `""` (empty string), not the current `"-"`.
+- The header row is padded like any other row. Padded header names go through the existing
+  `make_fields_unique`, so two missing header cells become `""` and `"'"`.
+- An empty `<tr></tr>` is padded like any other short row and yields a blank row of `""`
+  cells.
+- `max_row_width` is reset to 0 when a `</table>` is processed, so each table is padded only
+  to its own widest row. Without the reset the fix would add a spurious column to a later,
+  narrower table in the same HTML string.
+- Code goes in `src/prettytable/_factories.py` only; tests go in a new file under `tests/`.
 
 ## Non-goals
 
-- HTML, LaTeX and MediaWiki output (`get_html_string`, `get_latex_string`,
-  `get_mediawiki_string`) and CSV/JSON: they keep reading `align` only.
-- A `header_align` parameter on `add_column`, and any change to its defaults.
-- Documentation in `PRETTYTABLE.md`: it is not updated as part of this issue.
-- Changing the default alignment or any existing `align` behaviour.
+- Changes to `PRETTYTABLE.md` or any changelog.
+- Changing `colspan` handling.
+- Changing nested-table handling.
+- Changing the error `from_html_one` raises when the HTML has several tables.
+- Any file other than `_factories.py` in `src/`. The deprecated `TableHandler` shares the
+  same code and is fixed without being touched.
 - Editing committed tests under `tests/`.
 
 ## Acceptance criteria
 
-1. With neither option set, `get_string()` output is identical to today's.
-2. With only `align["a"] = "l"` set, the header of column `a` is left-aligned, as is its body.
-3. With only `header_align["a"] = "l"` set, the header of `a` is left-aligned and its body
-   keeps the `align` default.
-4. With `align["a"] = "r"` and `header_align["a"] = "l"`, the header is left-aligned and the
-   body right-aligned.
-5. `header_align = "r"` applies to every column's header and leaves the body alone.
-6. Setting `header_align` for one column leaves the other columns' headers on their `align`.
-7. `table.header_align = None` restores the `align` fallback for all headers.
-8. `PrettyTable(header_align="l")` behaves like setting the property after construction.
-9. An invalid value (e.g. `"x"`) assigned through the property, the dict or the constructor
-   raises `ValueError`.
-10. After assigning new `field_names`, `header_align` set on a column still applies to its
-    renamed column.
-11. `copy()` and slicing (`table[1:3]`) keep `header_align`.
-12. `del_column` and `add_autoindex` leave other columns' `header_align` unchanged, and the
-    autoindex header falls back to its `align`.
-13. `get_html_string`, `get_latex_string` and `get_mediawiki_string` output is unchanged by
-    `header_align`.
-14. All new tests live in a new file under `tests/`; no committed test file is modified.
-15. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` all pass.
+1. `from_html("<table><tr><th>a</th><th>b</th></tr><tr><td>1</td></tr></table>")` returns one
+   table with `field_names == ["a", "b"]` and `rows == [["1", ""]]`.
+2. A data row missing two or more cells is padded with `""` up to the table width.
+3. A header row shorter than the widest data row is padded with `""` names, made unique by
+   `make_fields_unique` (e.g. `["a", "", "'"]`).
+4. A table with no `<th>` row and ragged data rows pads every row to the widest one.
+5. An empty `<tr></tr>` in a table of width 2 yields the row `["", ""]`.
+6. In an HTML string with a 3-column table followed by a 2-column table, the second table
+   has 2 columns and no padded cells.
+7. A table with rows of equal width gives the same output as before the change.
+8. `from_html_one` on a ragged single table returns the padded table.
+9. `TableHandler` (deprecated) pads ragged rows the same way as `from_html`.
+10. All new tests live in a new file `tests/test_issue_474.py`; no committed test file is
+    modified.
+11. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` all pass.
