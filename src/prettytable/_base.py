@@ -91,6 +91,7 @@ class _TableBase:
     _horizontal_char: str
     _horizontal_align_char: str | None
     _header_horizontal_char: str | None
+    _header_vertical_char: str | None
     _junction_char: str
     _top_junction_char: str | None
     _bottom_junction_char: str | None

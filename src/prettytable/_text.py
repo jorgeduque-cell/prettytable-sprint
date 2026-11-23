@@ -72,6 +72,8 @@ class _TextMixin(_InternalsMixin):
         horizontal_align_char - single character string used to indicate alignment
         header_horizontal_char - single character string used to draw the header
             separator, or None to use the same as horizontal_char
+        header_vertical_char - single character string used to draw the vertical
+            lines of the header row, or None to use the same as vertical_char
         junction_char - single character string used to draw line junctions
         top_junction_char - single character string used to draw top line junctions
         bottom_junction_char -
@@ -235,6 +237,7 @@ class _TextMixin(_InternalsMixin):
     def _stringify_header(self, options: OptionsType) -> str:
         bits: list[str] = []
         lpad, rpad = self._get_padding_widths(options)
+        vertical_char = options["header_vertical_char"] or options["vertical_char"]
         if options["border"]:
             if options["hrules"] in (HRuleStyle.ALL, HRuleStyle.FRAME):
                 bits.append(self._stringify_hrule(options, "top_"))
@@ -251,13 +254,13 @@ class _TextMixin(_InternalsMixin):
                     )
                 bits.append("\n")
             if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
-                bits.append(options["vertical_char"])
+                bits.append(vertical_char)
             else:
                 bits.append(" ")
         # For tables with no data or field names
         if not self._field_names:
             if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
-                bits.append(options["vertical_char"])
+                bits.append(vertical_char)
             else:
                 bits.append(" ")
         for field, width in zip(self._field_names, self._widths):
@@ -286,7 +289,7 @@ class _TextMixin(_InternalsMixin):
             )
             if options["border"] or options["preserve_internal_border"]:
                 if options["vrules"] == VRuleStyle.ALL:
-                    bits.append(options["vertical_char"])
+                    bits.append(vertical_char)
                 else:
                     bits.append(" ")
 
@@ -299,7 +302,7 @@ class _TextMixin(_InternalsMixin):
         # of the last field, when we really want a vertical character
         if options["border"] and options["vrules"] == VRuleStyle.FRAME:
             bits.pop()
-            bits.append(options["vertical_char"])
+            bits.append(vertical_char)
         if (options["border"] or options["preserve_internal_border"]) and options[
             "hrules"
         ] != HRuleStyle.NONE:

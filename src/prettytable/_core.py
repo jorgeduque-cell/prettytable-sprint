@@ -104,6 +104,8 @@ class PrettyTable(
         horizontal_align_char - single character string used to indicate alignment
         header_horizontal_char - single character string used to draw the header
             separator, or None to use the same as horizontal_char
+        header_vertical_char - single character string used to draw the vertical
+            lines of the header row, or None to use the same as vertical_char
         junction_char - single character string used to draw line junctions
         top_junction_char - single character string used to draw top line junctions
         bottom_junction_char -
@@ -165,6 +167,7 @@ class PrettyTable(
             "horizontal_char",
             "horizontal_align_char",
             "header_horizontal_char",
+            "header_vertical_char",
             "junction_char",
             "header_style",
             "xhtml",
@@ -289,6 +292,7 @@ class PrettyTable(
         self._horizontal_char = kwargs["horizontal_char"] or "-"
         self._horizontal_align_char = kwargs["horizontal_align_char"]
         self._header_horizontal_char = kwargs["header_horizontal_char"]
+        self._header_vertical_char = kwargs["header_vertical_char"]
         self._junction_char = kwargs["junction_char"] or "+"
         self._top_junction_char = kwargs["top_junction_char"]
         self._bottom_junction_char = kwargs["bottom_junction_char"]

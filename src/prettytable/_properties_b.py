@@ -260,6 +260,23 @@ class _PropertiesBMixin(_ValidatorsMixin):
         self._header_horizontal_char = val
 
     @property
+    def header_vertical_char(self) -> str | None:
+        """The character used when printing the vertical lines of the header row
+
+        Arguments:
+
+        header_vertical_char - single character string used to draw the vertical
+        lines of the header row, or None to use the same as vertical_char"""
+        return self._header_vertical_char
+
+    @header_vertical_char.setter
+    def header_vertical_char(self, val: str | None) -> None:
+        if val is not None:
+            val = str(val)
+        self._validate_option("header_vertical_char", val)
+        self._header_vertical_char = val
+
+    @property
     def junction_char(self) -> str:
         """The character used when printing table borders to draw line junctions
 

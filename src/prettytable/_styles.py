@@ -54,6 +54,8 @@ class _StylesMixin(_PropertiesAMixin, _PropertiesBMixin):
             self._set_single_border_style()
         elif style == TableStyle.RST:
             self._set_rst_style()
+        elif style == TableStyle.DOKUWIKI:
+            self._set_dokuwiki_style()
         elif style == TableStyle.RANDOM:
             self._set_random_style()
         elif style != TableStyle.DEFAULT:
@@ -73,6 +75,16 @@ class _StylesMixin(_PropertiesAMixin, _PropertiesBMixin):
         self.vertical_char = "|"
         self.junction_char = "|"
         self._horizontal_align_char = ":"
+
+    def _set_dokuwiki_style(self) -> None:
+        self.header = True
+        self.border = True
+        self._hrules = HRuleStyle.NONE
+        self.padding_width = 1
+        self.left_padding_width = 1
+        self.right_padding_width = 1
+        self.vertical_char = "|"
+        self.header_vertical_char = "^"
 
     def _set_rst_style(self) -> None:
         self.header = True
@@ -99,6 +111,7 @@ class _StylesMixin(_PropertiesAMixin, _PropertiesBMixin):
         self.horizontal_char = "-"
         self._horizontal_align_char = None
         self.header_horizontal_char = None
+        self.header_vertical_char = None
         self.junction_char = "+"
         self._top_junction_char = None
         self._bottom_junction_char = None

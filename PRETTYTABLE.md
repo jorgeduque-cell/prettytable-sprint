@@ -547,6 +547,8 @@ In addition to `MARKDOWN` you can use these in-built styles:
 - `MSWORD_FRIENDLY` - A format which works nicely with Microsoft Word's "Convert to
   table" feature
 - `ORGMODE` - A table style that fits [Org mode](https://orgmode.org/) syntax
+- `DOKUWIKI` - A table style that fits [DokuWiki](https://www.dokuwiki.org/wiki:syntax#tables)
+  syntax: `^` separates header cells and `|` separates data cells
 - `RST` - A table style that produces reStructuredText
   [grid tables](https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html#tables)
 - `SINGLE_BORDER` and `DOUBLE_BORDER` - Styles that use continuous single/double border
@@ -579,6 +581,7 @@ Table-specific options are:
 | `bottom_right_junction_char` | Single character string used to draw bottom-right line junctions. Default: `junction_char`.                                                 |
 | `break_on_hyphens`           | Whether long lines are wrapped on hyphens. Default: `True`.                                                                                 |
 | `header`                     | A Boolean option (must be `True` or `False`). Controls whether the first row of the table is a header showing the names of all the fields.  |
+| `header_vertical_char`       | Single character string used to draw the vertical lines of the header row. Default: `None`, which uses `vertical_char`.                     |
 | `horizontal_char`            | Single character string used to draw horizontal lines. Default: `-`.                                                                        |
 | `hrules`                     | Controls printing of horizontal rules after rows. Allowed values: `FRAME`, `HEADER`, `ALL`, `NONE`.                                         |
 | `junction_char`              | Single character string used to draw line junctions. Default: `+`.                                                                          |

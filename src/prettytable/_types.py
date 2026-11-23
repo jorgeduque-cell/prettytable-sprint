@@ -73,6 +73,7 @@ if TYPE_CHECKING:
         horizontal_char: str
         horizontal_align_char: str
         header_horizontal_char: str | None
+        header_vertical_char: str | None
         junction_char: str
         header_style: HeaderStyleType
         xhtml: bool
@@ -119,6 +120,7 @@ class TableStyle(IntEnum):
     DOUBLE_BORDER = 15
     SINGLE_BORDER = 16
     RST = 17
+    DOKUWIKI = 18
     RANDOM = 20
 
 
