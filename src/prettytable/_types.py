@@ -96,6 +96,7 @@ if TYPE_CHECKING:
         escape_header: bool
         escape_data: bool
         break_on_hyphens: bool
+        first_col_is_header: bool
 
 
 class HRuleStyle(IntEnum):

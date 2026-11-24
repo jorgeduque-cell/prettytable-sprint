@@ -89,6 +89,7 @@ class _ValidatorsMixin(_TableBase):
             "escape_header",
             "escape_data",
             "break_on_hyphens",
+            "first_col_is_header",
         ):
             self._validate_true_or_false(option, val)
         elif option == "header_style":

@@ -504,3 +504,14 @@ class _PropertiesBMixin(_ValidatorsMixin):
     def break_on_hyphens(self, val: bool) -> None:
         self._validate_option("break_on_hyphens", val)
         self._break_on_hyphens = val
+
+    @property
+    def first_col_is_header(self) -> bool:
+        """Render the first column of each row as a row header in HTML output
+        (True or False)"""
+        return self._first_col_is_header
+
+    @first_col_is_header.setter
+    def first_col_is_header(self, val: bool) -> None:
+        self._validate_option("first_col_is_header", val)
+        self._first_col_is_header = val
