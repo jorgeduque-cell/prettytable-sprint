@@ -238,6 +238,7 @@ class _TextMixin(_InternalsMixin):
         bits: list[str] = []
         lpad, rpad = self._get_padding_widths(options)
         vertical_char = options["header_vertical_char"] or options["vertical_char"]
+        header_align = options["header_align"]
         if options["border"]:
             if options["hrules"] in (HRuleStyle.ALL, HRuleStyle.FRAME):
                 bits.append(self._stringify_hrule(options, "top_"))
@@ -283,7 +284,9 @@ class _TextMixin(_InternalsMixin):
                 + self._justify(
                     fieldname,
                     width,
-                    self._header_align.get(field, self._align[field]),
+                    header_align
+                    if isinstance(header_align, str)
+                    else header_align.get(field, self._align[field]),
                 )
                 + " " * rpad
             )

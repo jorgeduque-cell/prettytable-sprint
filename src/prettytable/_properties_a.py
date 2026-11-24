@@ -215,8 +215,11 @@ class _PropertiesAMixin(_ValidatorsMixin):
         elif isinstance(val, dict) and val:
             for field, fval in val.items():
                 self._header_align[field] = fval
-        else:
+        elif val is None or val == {}:
             self._header_align.clear()
+        else:
+            msg = f"header_align must be a string, a dict or None, got {val!r}"
+            raise ValueError(msg)
 
     def _valign_callback(self, field_name, old_value, new_value):
         """Callback to call validators if dict attrs are modified.

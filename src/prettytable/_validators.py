@@ -119,6 +119,9 @@ class _ValidatorsMixin(_TableBase):
         elif option == "header_vertical_char":
             if val is not None:
                 self._validate_single_char(option, val)
+        elif option == "header_align":
+            if isinstance(val, str):
+                self._validate_align(val)
         elif option == "attributes":
             self._validate_attributes(option, val)
 

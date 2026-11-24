@@ -382,6 +382,12 @@ gives:
 +-----------+------+------------+-----------------+
 ```
 
+By default the header row follows `align`. To align the header differently, use
+`header_align`, which takes the same values and can also be used like a dictionary
+(`table.header_align["Area"] = "l"`). Fields without a `header_align` fall back to their
+`align`, and `table.header_align = None` clears it. It only affects the text output
+(`get_string`), not HTML or LaTeX.
+
 ##### Sorting your table by a field
 
 You can make sure that your ASCII tables are produced with the data sorted by one

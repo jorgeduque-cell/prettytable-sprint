@@ -520,6 +520,7 @@ class PrettyTable(
 
         col_index = self._field_names.index(fieldname)
         del self._field_names[col_index]
+        self._header_align.pop(fieldname, None)
         for row in self._rows:
             del row[col_index]
 
