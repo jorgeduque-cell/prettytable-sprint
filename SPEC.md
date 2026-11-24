@@ -1,60 +1,69 @@
-# SPEC: issue #38, option to make the first column the row header
+# SPEC: issue #265, option to add a divider above a row instead of below
 
 ## What to build
 
-A Boolean option `first_col_is_header`, default `False`, that changes HTML output only
-(modeled on upstream PR #493).
+Add a keyword-only argument `divider_above: bool = False` to `PrettyTable.add_row` and
+`PrettyTable.add_rows` (`src/prettytable/_core.py`).
 
-- When `True`, `get_html_string` renders the first cell of every data row as
-  `<th scope="row">` instead of `<td>`, and adds `scope="col"` to every column header `<th>`.
-- It works in both HTML renderers: the simple one and the `format=True` one.
-- The row header is the first *rendered* column. If `fields=` hides the first column, the
-  first remaining column becomes the row header. `start`, `end`, `sortby` and `row_filter`
-  do not change which column that is.
-- With `header=False` there is no `<thead>`, so no `scope="col"` is emitted. The body
-  still gets `<th scope="row">` cells.
-- In `format=True` output the row-header cell keeps the same inline style as a `<td>` in
-  that column (`padding-left`, `padding-right`, `text-align`, `vertical-align`). The
-  attribute order is `scope` and then `style`, on column headers and row headers alike.
-- `escape_data` applies to row-header cells exactly as it does to `<td>` cells.
-- The option is accepted as a `PrettyTable(...)` kwarg, as a `get_html_string(...)` kwarg,
-  and as a read/write property `first_col_is_header`. A non-Boolean value raises
-  `ValueError` through the existing true/false validation.
-- `copy()` carries the option over.
-- Document the option in `PRETTYTABLE.md`: a row in the table-specific options table and a
-  short HTML example.
+- `add_row(row, divider_above=True)` draws a horizontal rule between the previous row and
+  this row. It is stored by setting the existing "rule below" flag of row N-1 in
+  `_dividers`. No new state is added.
+- `add_rows(rows, divider_above=True)` draws one rule above the first row of the block.
+  The rows between are unchanged.
+- On the first row of the table the argument is ignored silently, with or without a
+  header. This matches how `divider=True` on the last row is ignored.
+- If row N-1 already has a rule below it (`divider=True` or `add_divider()`) and row N has
+  `divider_above=True`, one rule is drawn, not two.
+- `divider_above` and `divider` can be combined on the same call.
+- Slicing (`start`/`end`) and `sortby` treat the flag exactly as they treat `divider=True`
+  today. The flag lives in `_dividers`, so `get_string` output for a table built with
+  `divider_above` equals the output for the same `_dividers` built with `divider`. Known
+  existing quirks, not changed here: unless `oldsortslice` is set, `_dividers` is not
+  sliced, so a `start` greater than 0 shifts the rules; and with `sortby` no dividers are
+  drawn.
+- Text output only, through `get_string()`.
+- Update the `add_row` and `add_rows` docstrings.
 
 ## Non-goals
 
-- No changes to JSON output or `from_json`.
-- No pivot or orientation flag.
-- No effect on non-HTML output (text, LaTeX, MediaWiki, CSV, JSON).
-- Default HTML output (option off) is byte-identical to today's.
-- No change to `README.md` or any file other than the source modules, `PRETTYTABLE.md`,
-  the new test file, and the workflow artifacts `SPEC.md` and `docs/plan-issue-38.md`.
+- No change to, or deprecation of, `divider`. No `dividers="above"|"below"|"both"` argument
+  or enum.
+- No `divider_above` argument on `add_divider()` or on the `from_*` factories.
+- No effect on HTML, CSV, JSON, LaTeX or MediaWiki output. They ignore dividers today and
+  keep doing so.
+- The public `dividers` property keeps its meaning, a `list[bool]` where entry i means
+  "rule below row i".
+- No separate `_dividers_above` state. Consequence: `del_row` on row N-1 also removes the
+  rule that was requested above row N.
+- No edit to `PRETTYTABLE.md`.
+- No change to how dividers behave under `sortby`.
+- No new exceptions. `divider_above` is never an error.
 
 ## Acceptance criteria
 
-1. `get_html_string(first_col_is_header=True)` on a table with a header emits
-   `<th scope="col">` for every column header and `<th scope="row">` for the first cell of
-   every data row; all other data cells stay `<td>`.
-2. `get_html_string(first_col_is_header=True, format=True)` emits the same tags, with
-   `scope` before `style`, and the row-header cell carries `padding-left`, `padding-right`,
-   `text-align` and `vertical-align` from its column.
-3. With `fields=["Field 1", "Field 3"]` the `Field 1` cells are the `<th scope="row">`
-   cells and `Field 3` cells are `<td>`.
-4. With `header=False` the output has no `<thead>` and no `scope="col"`, and the first data
-   cell of each row is `<th scope="row">`.
-5. With the option off (default), the output contains no `scope=`, and the output equals
-   the output before this change.
-6. `PrettyTable(first_col_is_header=True)` and the `first_col_is_header` property both
-   enable the option; the property default is `False`.
-7. Setting the property to a non-Boolean value (for example `"yes"`) raises `ValueError`.
-8. With `escape_data=True`, `<` and `&` in a first-column value are escaped inside the
-   `<th scope="row">` cell.
-9. `table.copy().first_col_is_header` equals the original's value.
-10. `get_string()` output is unchanged by the option.
-11. `PRETTYTABLE.md` lists `first_col_is_header` in the table-specific options and has an
-    HTML example, in a new `#### Using the first column as a row header` subsection
-    after `#### Setting HTML escaping`.
-12. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` pass.
+1. `add_row(r, divider_above=True)` on a table with at least one earlier row renders a
+   rule between the previous row and `r`.
+2. `add_row(r, divider_above=True)` as the first row renders the same output as
+   `add_row(r)`, with and without `header=False`.
+3. `add_rows(rows, divider_above=True)` renders exactly one rule, above the first row of
+   the block, and none between the block's rows.
+4. `add_rows([], divider_above=True)` adds nothing and raises nothing.
+5. A previous row with `divider=True` followed by a row with `divider_above=True`
+   renders one rule between them, not two.
+6. A previous row without a divider followed by `add_row(r, divider=True, divider_above=True)`
+   renders a rule above `r` and a rule below `r`.
+7. `add_divider()` after a `divider_above` row still sets the rule below the last row,
+   and `table.dividers` reports `True` for row N-1.
+8. `table.dividers` after `add_row(r2, divider_above=True)` on a two-row table is
+   `[True, False]`.
+9. For `start`/`end` slicing, with and without `oldsortslice`, a table built with
+   `divider_above` renders the same as one with the equivalent `divider=True` flags.
+10. `del_row(N-1)` removes the rule that `divider_above` requested above row N.
+11. Calls that do not pass `divider_above` render byte-identical output to before the
+    change, and `divider=True` behaves as before.
+12. `divider_above` is keyword-only. Passing it positionally raises `TypeError`.
+13. `get_html_string`, `get_csv_string`, `get_json_string`, `get_latex_string` and
+    `get_mediawiki_string` output is identical with and without `divider_above`.
+14. With `sortby`, `divider_above` behaves like `divider`: the output equals that of the
+    equivalent `divider=True` table (no dividers are drawn).
+15. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` stay green.

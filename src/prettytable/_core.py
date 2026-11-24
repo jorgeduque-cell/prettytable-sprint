@@ -406,7 +406,13 @@ class PrettyTable(
     # DATA INPUT METHODS         #
     ##############################
 
-    def add_rows(self, rows: Sequence[RowType], *, divider: bool = False) -> None:
+    def add_rows(
+        self,
+        rows: Sequence[RowType],
+        *,
+        divider: bool = False,
+        divider_above: bool = False,
+    ) -> None:
         """Add rows to the table
 
         Arguments:
@@ -415,20 +421,33 @@ class PrettyTable(
         elements as the table has fields
 
         divider - add row divider after the row block
+
+        divider_above - add row divider before the row block, ignored if the table
+        has no rows yet
         """
-        for row in rows[:-1]:
-            self.add_row(row)
+        for i, row in enumerate(rows[:-1]):
+            self.add_row(row, divider_above=divider_above and i == 0)
 
         if len(rows) > 0:
-            self.add_row(rows[-1], divider=divider)
+            self.add_row(
+                rows[-1],
+                divider=divider,
+                divider_above=divider_above and len(rows) == 1,
+            )
 
-    def add_row(self, row: RowType, *, divider: bool = False) -> None:
+    def add_row(
+        self, row: RowType, *, divider: bool = False, divider_above: bool = False
+    ) -> None:
         """Add a row to the table
 
         Arguments:
 
         row - row of data, should be a list with as many elements as the table
-        has fields"""
+        has fields
+
+        divider - add row divider after the row
+
+        divider_above - add row divider before the row, ignored for the first row"""
 
         if self._field_names and len(row) != len(self._field_names):
             msg = (
@@ -438,6 +457,8 @@ class PrettyTable(
             raise ValueError(msg)
         if not self._field_names:
             self.field_names = [f"Field {n + 1}" for n in range(len(row))]
+        if divider_above:
+            self.add_divider()
         self._rows.append(list(row))
         self._dividers.append(divider)
 
