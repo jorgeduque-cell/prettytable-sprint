@@ -342,16 +342,6 @@ class PrettyTable(
                 self, attr, (self._kwargs[attr] or {}) if attr in self._kwargs else {}
             )
 
-    def _justify(self, text: str, width: int, align: AlignType) -> str:
-        import wcwidth
-
-        if align == "l":
-            return wcwidth.ljust(text, width)
-        elif align == "r":
-            return wcwidth.rjust(text, width)
-        else:
-            return wcwidth.center(text, width)
-
     def __getattr__(self, name):
         if name == "rowcount":
             return len(self._rows)

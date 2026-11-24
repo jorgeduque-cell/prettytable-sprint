@@ -38,10 +38,20 @@ from ._types import HRuleStyle, TableStyle, VRuleStyle, _get_size, _str_block_wi
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from ._types import OptionsType
+    from ._types import AlignType, OptionsType
 
 
 class _TextMixin(_InternalsMixin):
+    def _justify(self, text: str, width: int, align: AlignType) -> str:
+        import wcwidth
+
+        if align == "l":
+            return wcwidth.ljust(text, width)
+        elif align == "r":
+            return wcwidth.rjust(text, width)
+        else:
+            return wcwidth.center(text, width)
+
     def get_string(self, **kwargs) -> str:
         """Return string representation of table in current state.
 
