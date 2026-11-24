@@ -21,7 +21,7 @@ pre-commit and black are not checks and are not installed. The commands above ar
 - Work on `main`. Do not create branches unless the engineer asks for one.
 - Commit only when the engineer asks, after they have read the diff. One commit per artifact
   and, in a refactor, one per move, every commit green.
-- Never push.
+- Never push, except `pr-writer` for `issue-N` / `worktree-issue-N` branches to `origin`.
 
 ## Invariants
 
