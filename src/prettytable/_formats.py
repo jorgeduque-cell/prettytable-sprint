@@ -164,6 +164,9 @@ class _FormatsMixin(_InternalsMixin):
         escape_data - escapes the text within a data field (True or False)
         xhtml - print <br/> tags if True, <br> tags if False
         break_on_hyphens - Whether long lines are broken on hyphens or not, default: True
+        first_col_is_header - render the first column of each row as a row header,
+            emitting <th scope="row"> instead of <td> and marking column headers
+            with scope="col" (True or False)
         """
 
         options = self._get_options(kwargs)
@@ -207,8 +210,11 @@ class _FormatsMixin(_InternalsMixin):
                 if options["escape_header"]:
                     field = escape(field)
 
+                th_attrs = ' scope="col"' if options["first_col_is_header"] else ""
                 lines.append(
-                    "            <th>{}</th>".format(field.replace("\n", linebreak))
+                    "            <th{}>{}</th>".format(
+                        th_attrs, field.replace("\n", linebreak)
+                    )
                 )
 
             lines.append("        </tr>")
@@ -220,15 +226,19 @@ class _FormatsMixin(_InternalsMixin):
         formatted_rows = self._format_rows(rows)
         for row in formatted_rows:
             lines.append("        <tr>")
+            first_col = True
             for field, datum in zip(self._field_names, row):
                 if options["fields"] and field not in options["fields"]:
                     continue
                 if options["escape_data"]:
                     datum = escape(datum)
 
-                lines.append(
-                    "            <td>{}</td>".format(datum.replace("\n", linebreak))
-                )
+                content = datum.replace("\n", linebreak)
+                if first_col and options["first_col_is_header"]:
+                    lines.append(f'            <th scope="row">{content}</th>')
+                else:
+                    lines.append(f"            <td>{content}</td>")
+                first_col = False
             lines.append("        </tr>")
         lines.append("    </tbody>")
         lines.append("</table>")
@@ -295,8 +305,10 @@ class _FormatsMixin(_InternalsMixin):
                     field = escape(field)
 
                 content = field.replace("\n", linebreak)
+                th_attrs = ' scope="col"' if options["first_col_is_header"] else ""
                 lines.append(
-                    f'            <th style="'
+                    f"            <th{th_attrs} "
+                    f'style="'
                     f"padding-left: {lpad}em; "
                     f"padding-right: {rpad}em; "
                     f'text-align: center">{content}</th>'
@@ -318,6 +330,7 @@ class _FormatsMixin(_InternalsMixin):
         ]
         for row in formatted_rows:
             lines.append("        <tr>")
+            first_col = True
             for field, datum, align, valign in zip(
                 self._field_names, row, aligns, valigns
             ):
@@ -327,13 +340,19 @@ class _FormatsMixin(_InternalsMixin):
                     datum = escape(datum)
 
                 content = datum.replace("\n", linebreak)
+                if first_col and options["first_col_is_header"]:
+                    tag, tag_attrs = "th", ' scope="row"'
+                else:
+                    tag, tag_attrs = "td", ""
                 lines.append(
-                    f'            <td style="'
+                    f"            <{tag}{tag_attrs} "
+                    f'style="'
                     f"padding-left: {lpad}em; "
                     f"padding-right: {rpad}em; "
                     f"text-align: {align}; "
-                    f'vertical-align: {valign}">{content}</td>'
+                    f'vertical-align: {valign}">{content}</{tag}>'
                 )
+                first_col = False
             lines.append("        </tr>")
         lines.append("    </tbody>")
         lines.append("</table>")

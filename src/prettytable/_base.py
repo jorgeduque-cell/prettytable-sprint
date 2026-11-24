@@ -112,6 +112,7 @@ class _TableBase:
     _widths: list[int]
     _hrule: str
     _break_on_hyphens: bool
+    _first_col_is_header: bool
     rowcount: int  # served by PrettyTable.__getattr__
 
     if TYPE_CHECKING:

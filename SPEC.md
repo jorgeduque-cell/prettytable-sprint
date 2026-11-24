@@ -1,69 +1,60 @@
-# SPEC: header_vertical_char option and DokuWiki style (issue #145)
+# SPEC: issue #38, option to make the first column the row header
 
 ## What to build
 
-Add a `header_vertical_char` option and a built-in `TableStyle.DOKUWIKI`, so a table can be
-printed for DokuWiki (`^` between header cells, `|` between data cells).
+A Boolean option `first_col_is_header`, default `False`, that changes HTML output only
+(modeled on upstream PR #493).
 
-- `header_vertical_char` is `str | None`, default `None`. It follows `header_horizontal_char`:
-  constructor kwarg, property with setter, validated option, `get_string(...)` keyword, kept
-  by `copy()`.
-- Validation: `None` is accepted; any other value must pass `_validate_single_char` (exactly
-  one character). `""` and multi-character strings are rejected with the same error as the
-  other char options. The constructor does not turn `""` into `None`.
-- Behavior: when set, `header_vertical_char` replaces `vertical_char` in the header row for
-  every vertical separator: the left border, the separators between cells, the right border,
-  and the empty-table case. When `None`, the header row uses `vertical_char`, so existing
-  output is unchanged.
-- Only the character drawn changes. The existing logic that picks a vertical char or a space
-  (`border`, `vrules` ALL/FRAME/NONE, `preserve_internal_border`) stays as is; a position that
-  shows a space still shows a space.
-- The title row, data rows and hrule junctions keep using `vertical_char` and the junction
-  chars.
-- `TableStyle.DOKUWIKI`: header on, border on, `hrules` NONE, padding 1 on each side,
-  `vertical_char` `|`, `header_vertical_char` `^`. A two-column table prints as
-  `^ A ^ B ^` then `| 1 | 2 |`, with no rule lines. `_set_default_style` resets
-  `header_vertical_char` to `None`, so selecting another style clears it.
-- Files: `_types.py` (enum member `DOKUWIKI = 18`, the next free value below `RANDOM = 20`,
-  and `header_vertical_char` in `OptionsType`), `_base.py`, `_core.py`, `_properties_b.py`,
-  `_validators.py`, `_text.py`, `_styles.py`, and `PRETTYTABLE.md`. Docstrings in `_core.py` and `_text.py` list the new option.
-- `PRETTYTABLE.md` gets a section for the option and the DOKUWIKI style.
-- Tests go in a new file `tests/test_issue_145.py`.
+- When `True`, `get_html_string` renders the first cell of every data row as
+  `<th scope="row">` instead of `<td>`, and adds `scope="col"` to every column header `<th>`.
+- It works in both HTML renderers: the simple one and the `format=True` one.
+- The row header is the first *rendered* column. If `fields=` hides the first column, the
+  first remaining column becomes the row header. `start`, `end`, `sortby` and `row_filter`
+  do not change which column that is.
+- With `header=False` there is no `<thead>`, so no `scope="col"` is emitted. The body
+  still gets `<th scope="row">` cells.
+- In `format=True` output the row-header cell keeps the same inline style as a `<td>` in
+  that column (`padding-left`, `padding-right`, `text-align`, `vertical-align`). The
+  attribute order is `scope` and then `style`, on column headers and row headers alike.
+- `escape_data` applies to row-header cells exactly as it does to `<td>` cells.
+- The option is accepted as a `PrettyTable(...)` kwarg, as a `get_html_string(...)` kwarg,
+  and as a read/write property `first_col_is_header`. A non-Boolean value raises
+  `ValueError` through the existing true/false validation.
+- `copy()` carries the option over.
+- Document the option in `PRETTYTABLE.md`: a row in the table-specific options table and a
+  short HTML example.
 
 ## Non-goals
 
-- Separate left and right header chars.
-- Changing the title row.
-- ColorTable themes.
-- CSV, JSON, HTML, LaTeX and MediaWiki output.
-- `from_*` factories.
-- The RANDOM style.
-- A changelog entry (the repository has none).
-- Editing committed tests under `tests/`.
+- No changes to JSON output or `from_json`.
+- No pivot or orientation flag.
+- No effect on non-HTML output (text, LaTeX, MediaWiki, CSV, JSON).
+- Default HTML output (option off) is byte-identical to today's.
+- No change to `README.md` or any file other than the source modules, `PRETTYTABLE.md`,
+  the new test file, and the workflow artifacts `SPEC.md` and `docs/plan-issue-38.md`.
 
 ## Acceptance criteria
 
-1. `PrettyTable(header_vertical_char="^").header_vertical_char == "^"`, and the default is
-   `None`.
-2. Setting `header_vertical_char` to `""` or to a multi-character string raises the same
-   error as `header_horizontal_char` does; setting it to `None` is accepted.
-3. With `header_vertical_char="^"`, a bordered table header row uses `^` for the left
-   border, every cell separator and the right border, and data rows still use `|`.
-4. With `header_vertical_char` unset, output is identical to the output before the change.
-5. With `vrules` FRAME, only the outer borders of the header row are `^` and inner positions
-   stay spaces.
-6. With `vrules` NONE, or `border=False`, the header row contains no `^`.
-7. With `preserve_internal_border=True` and `border=False`, the header row separators are `^`
-   and the outer positions stay spaces.
-8. A table with no field names and `header_vertical_char="^"` draws `^` in the header row.
-9. The title row still uses `vertical_char` when `header_vertical_char` is set.
-10. `get_string(header_vertical_char="^")` overrides the attribute for that call only.
-11. `copy()` keeps `header_vertical_char`.
-12. `set_style(TableStyle.DOKUWIKI)` on a two-column, one-row table yields exactly
-    `"^ A ^ B ^\n| 1 | 2 |"`.
-13. After `set_style(TableStyle.DOKUWIKI)` then `set_style(TableStyle.DEFAULT)`,
-    `header_vertical_char is None`.
-14. `PRETTYTABLE.md` documents the option and the DOKUWIKI style.
-15. All new tests live in a new file `tests/test_issue_145.py`; no committed test file is
-    modified.
-16. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` all pass.
+1. `get_html_string(first_col_is_header=True)` on a table with a header emits
+   `<th scope="col">` for every column header and `<th scope="row">` for the first cell of
+   every data row; all other data cells stay `<td>`.
+2. `get_html_string(first_col_is_header=True, format=True)` emits the same tags, with
+   `scope` before `style`, and the row-header cell carries `padding-left`, `padding-right`,
+   `text-align` and `vertical-align` from its column.
+3. With `fields=["Field 1", "Field 3"]` the `Field 1` cells are the `<th scope="row">`
+   cells and `Field 3` cells are `<td>`.
+4. With `header=False` the output has no `<thead>` and no `scope="col"`, and the first data
+   cell of each row is `<th scope="row">`.
+5. With the option off (default), the output contains no `scope=`, and the output equals
+   the output before this change.
+6. `PrettyTable(first_col_is_header=True)` and the `first_col_is_header` property both
+   enable the option; the property default is `False`.
+7. Setting the property to a non-Boolean value (for example `"yes"`) raises `ValueError`.
+8. With `escape_data=True`, `<` and `&` in a first-column value are escaped inside the
+   `<th scope="row">` cell.
+9. `table.copy().first_col_is_header` equals the original's value.
+10. `get_string()` output is unchanged by the option.
+11. `PRETTYTABLE.md` lists `first_col_is_header` in the table-specific options and has an
+    HTML example, in a new `#### Using the first column as a row header` subsection
+    after `#### Setting HTML escaping`.
+12. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` pass.

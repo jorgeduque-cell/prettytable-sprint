@@ -128,6 +128,8 @@ class PrettyTable(
         reversesort - True or False to sort in descending or ascending order
         oldsortslice - Slice rows before sorting in the "old style"
         break_on_hyphens - Whether long lines are broken on hyphens or not, default: True
+        first_col_is_header - Render the first column of each row as a row header in
+            HTML output, default: False
         """
         self.encoding = kwargs.get("encoding", "UTF-8")
 
@@ -190,6 +192,7 @@ class PrettyTable(
             "escape_header",
             "escape_data",
             "break_on_hyphens",
+            "first_col_is_header",
         ]
 
         self._none_format: dict[str, str | None] = ObservableDict()
@@ -318,6 +321,10 @@ class PrettyTable(
             self._break_on_hyphens = kwargs["break_on_hyphens"]
         else:
             self._break_on_hyphens = True
+        if kwargs["first_col_is_header"] in (True, False):
+            self._first_col_is_header = kwargs["first_col_is_header"]
+        else:
+            self._first_col_is_header = False
 
     def _column_specific_args(self) -> None:
         # Column specific arguments, use property.setters
