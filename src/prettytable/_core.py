@@ -415,7 +415,8 @@ class PrettyTable(
 
         divider - add row divider after the row block
 
-        divider_above - add row divider before the row block
+        divider_above - add row divider before the row block, ignored if the table
+        has no rows yet
         """
         for i, row in enumerate(rows[:-1]):
             self.add_row(row, divider_above=divider_above and i == 0)
@@ -449,8 +450,8 @@ class PrettyTable(
             raise ValueError(msg)
         if not self._field_names:
             self.field_names = [f"Field {n + 1}" for n in range(len(row))]
-        if divider_above and self._dividers:
-            self._dividers[-1] = True
+        if divider_above:
+            self.add_divider()
         self._rows.append(list(row))
         self._dividers.append(divider)
 
