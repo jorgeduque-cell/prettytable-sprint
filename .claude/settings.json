@@ -27,6 +27,15 @@
             "command": "\"$(command -v python.exe || command -v python3 || command -v python)\" .claude/hooks/guard_push.py"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(command -v python.exe || command -v python3 || command -v python)\" .claude/hooks/guard_worktree.py"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -43,7 +52,8 @@
   },
   "permissions": {
     "allow": [
-      "Bash(git push origin issue-*)"
+      "Bash(git push origin issue-*)",
+      "Bash(git push origin worktree-issue-*)"
     ]
   }
 }
