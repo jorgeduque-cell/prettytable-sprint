@@ -1,69 +1,69 @@
-# SPEC: header_vertical_char option and DokuWiki style (issue #145)
+# SPEC: issue #265, option to add a divider above a row instead of below
 
 ## What to build
 
-Add a `header_vertical_char` option and a built-in `TableStyle.DOKUWIKI`, so a table can be
-printed for DokuWiki (`^` between header cells, `|` between data cells).
+Add a keyword-only argument `divider_above: bool = False` to `PrettyTable.add_row` and
+`PrettyTable.add_rows` (`src/prettytable/_core.py`).
 
-- `header_vertical_char` is `str | None`, default `None`. It follows `header_horizontal_char`:
-  constructor kwarg, property with setter, validated option, `get_string(...)` keyword, kept
-  by `copy()`.
-- Validation: `None` is accepted; any other value must pass `_validate_single_char` (exactly
-  one character). `""` and multi-character strings are rejected with the same error as the
-  other char options. The constructor does not turn `""` into `None`.
-- Behavior: when set, `header_vertical_char` replaces `vertical_char` in the header row for
-  every vertical separator: the left border, the separators between cells, the right border,
-  and the empty-table case. When `None`, the header row uses `vertical_char`, so existing
-  output is unchanged.
-- Only the character drawn changes. The existing logic that picks a vertical char or a space
-  (`border`, `vrules` ALL/FRAME/NONE, `preserve_internal_border`) stays as is; a position that
-  shows a space still shows a space.
-- The title row, data rows and hrule junctions keep using `vertical_char` and the junction
-  chars.
-- `TableStyle.DOKUWIKI`: header on, border on, `hrules` NONE, padding 1 on each side,
-  `vertical_char` `|`, `header_vertical_char` `^`. A two-column table prints as
-  `^ A ^ B ^` then `| 1 | 2 |`, with no rule lines. `_set_default_style` resets
-  `header_vertical_char` to `None`, so selecting another style clears it.
-- Files: `_types.py` (enum member `DOKUWIKI = 18`, the next free value below `RANDOM = 20`,
-  and `header_vertical_char` in `OptionsType`), `_base.py`, `_core.py`, `_properties_b.py`,
-  `_validators.py`, `_text.py`, `_styles.py`, and `PRETTYTABLE.md`. Docstrings in `_core.py` and `_text.py` list the new option.
-- `PRETTYTABLE.md` gets a section for the option and the DOKUWIKI style.
-- Tests go in a new file `tests/test_issue_145.py`.
+- `add_row(row, divider_above=True)` draws a horizontal rule between the previous row and
+  this row. It is stored by setting the existing "rule below" flag of row N-1 in
+  `_dividers`. No new state is added.
+- `add_rows(rows, divider_above=True)` draws one rule above the first row of the block.
+  The rows between are unchanged.
+- On the first row of the table the argument is ignored silently, with or without a
+  header. This matches how `divider=True` on the last row is ignored.
+- If row N-1 already has a rule below it (`divider=True` or `add_divider()`) and row N has
+  `divider_above=True`, one rule is drawn, not two.
+- `divider_above` and `divider` can be combined on the same call.
+- Slicing (`start`/`end`) and `sortby` treat the flag exactly as they treat `divider=True`
+  today. The flag lives in `_dividers`, so `get_string` output for a table built with
+  `divider_above` equals the output for the same `_dividers` built with `divider`. Known
+  existing quirks, not changed here: unless `oldsortslice` is set, `_dividers` is not
+  sliced, so a `start` greater than 0 shifts the rules; and with `sortby` no dividers are
+  drawn.
+- Text output only, through `get_string()`.
+- Update the `add_row` and `add_rows` docstrings.
 
 ## Non-goals
 
-- Separate left and right header chars.
-- Changing the title row.
-- ColorTable themes.
-- CSV, JSON, HTML, LaTeX and MediaWiki output.
-- `from_*` factories.
-- The RANDOM style.
-- A changelog entry (the repository has none).
-- Editing committed tests under `tests/`.
+- No change to, or deprecation of, `divider`. No `dividers="above"|"below"|"both"` argument
+  or enum.
+- No `divider_above` argument on `add_divider()` or on the `from_*` factories.
+- No effect on HTML, CSV, JSON, LaTeX or MediaWiki output. They ignore dividers today and
+  keep doing so.
+- The public `dividers` property keeps its meaning, a `list[bool]` where entry i means
+  "rule below row i".
+- No separate `_dividers_above` state. Consequence: `del_row` on row N-1 also removes the
+  rule that was requested above row N.
+- No edit to `PRETTYTABLE.md`.
+- No change to how dividers behave under `sortby`.
+- No new exceptions. `divider_above` is never an error.
 
 ## Acceptance criteria
 
-1. `PrettyTable(header_vertical_char="^").header_vertical_char == "^"`, and the default is
-   `None`.
-2. Setting `header_vertical_char` to `""` or to a multi-character string raises the same
-   error as `header_horizontal_char` does; setting it to `None` is accepted.
-3. With `header_vertical_char="^"`, a bordered table header row uses `^` for the left
-   border, every cell separator and the right border, and data rows still use `|`.
-4. With `header_vertical_char` unset, output is identical to the output before the change.
-5. With `vrules` FRAME, only the outer borders of the header row are `^` and inner positions
-   stay spaces.
-6. With `vrules` NONE, or `border=False`, the header row contains no `^`.
-7. With `preserve_internal_border=True` and `border=False`, the header row separators are `^`
-   and the outer positions stay spaces.
-8. A table with no field names and `header_vertical_char="^"` draws `^` in the header row.
-9. The title row still uses `vertical_char` when `header_vertical_char` is set.
-10. `get_string(header_vertical_char="^")` overrides the attribute for that call only.
-11. `copy()` keeps `header_vertical_char`.
-12. `set_style(TableStyle.DOKUWIKI)` on a two-column, one-row table yields exactly
-    `"^ A ^ B ^\n| 1 | 2 |"`.
-13. After `set_style(TableStyle.DOKUWIKI)` then `set_style(TableStyle.DEFAULT)`,
-    `header_vertical_char is None`.
-14. `PRETTYTABLE.md` documents the option and the DOKUWIKI style.
-15. All new tests live in a new file `tests/test_issue_145.py`; no committed test file is
-    modified.
-16. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` all pass.
+1. `add_row(r, divider_above=True)` on a table with at least one earlier row renders a
+   rule between the previous row and `r`.
+2. `add_row(r, divider_above=True)` as the first row renders the same output as
+   `add_row(r)`, with and without `header=False`.
+3. `add_rows(rows, divider_above=True)` renders exactly one rule, above the first row of
+   the block, and none between the block's rows.
+4. `add_rows([], divider_above=True)` adds nothing and raises nothing.
+5. A previous row with `divider=True` followed by a row with `divider_above=True`
+   renders one rule between them, not two.
+6. A previous row without a divider followed by `add_row(r, divider=True, divider_above=True)`
+   renders a rule above `r` and a rule below `r`.
+7. `add_divider()` after a `divider_above` row still sets the rule below the last row,
+   and `table.dividers` reports `True` for row N-1.
+8. `table.dividers` after `add_row(r2, divider_above=True)` on a two-row table is
+   `[True, False]`.
+9. For `start`/`end` slicing, with and without `oldsortslice`, a table built with
+   `divider_above` renders the same as one with the equivalent `divider=True` flags.
+10. `del_row(N-1)` removes the rule that `divider_above` requested above row N.
+11. Calls that do not pass `divider_above` render byte-identical output to before the
+    change, and `divider=True` behaves as before.
+12. `divider_above` is keyword-only. Passing it positionally raises `TypeError`.
+13. `get_html_string`, `get_csv_string`, `get_json_string`, `get_latex_string` and
+    `get_mediawiki_string` output is identical with and without `divider_above`.
+14. With `sortby`, `divider_above` behaves like `divider`: the output equals that of the
+    equivalent `divider=True` table (no dividers are drawn).
+15. `pytest tests`, `mypy src` and `ruff check --no-fix src tests` stay green.
