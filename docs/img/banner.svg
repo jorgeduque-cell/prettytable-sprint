@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-label="prettytable sprint: beautiful tables in Python">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#1d1147"/></linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="0.5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+  </defs>
+  <rect width="1280" height="480" rx="24" fill="url(#bg)"/>
+  <circle cx="1130" cy="40" r="220" fill="#a78bfa" opacity="0.10"/>
+  <circle cx="80" cy="470" r="180" fill="#22d3ee" opacity="0.08"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="64" y="170" font-size="72" font-weight="800" fill="#ffffff">prettytable</text>
+    <text x="64" y="250" font-size="72" font-weight="800" fill="#a78bfa">sprint</text>
+    <rect x="66" y="278" width="120" height="6" rx="3" fill="url(#ac)"/>
+    <text x="64" y="334" font-size="26" fill="#c7d2fe">Beautiful tables in Python,</text>
+    <text x="64" y="370" font-size="26" fill="#c7d2fe">improved with an AI agent.</text>
+  </g>
+  <g transform="translate(620 92)">
+    <rect width="600" height="296" rx="16" fill="#0f172a" stroke="#334155"/>
+    <circle cx="28" cy="26" r="7" fill="#f87171"/><circle cx="52" cy="26" r="7" fill="#fbbf24"/><circle cx="76" cy="26" r="7" fill="#34d399"/>
+    <rect x="28" y="56" width="544" height="212" rx="8" fill="none" stroke="#475569"/>
+    <rect x="29" y="57" width="542" height="51" rx="7" fill="#1e293b"/>
+    <path d="M28 108H572M28 148H572M28 188H572M28 228H572M248 56V268M400 56V268" fill="none" stroke="#475569" stroke-width="1.5"/>
+    <g font-family="Consolas, Menlo, monospace" font-size="20" fill="#e2e8f0">
+      <g font-weight="700" fill="#67e8f9"><text x="48" y="89">City</text><text x="268" y="89">Area km²</text><text x="420" y="89">Population</text></g>
+      <text x="48" y="135">Adelaide</text><text x="268" y="135">1295</text><text x="420" y="135">1158259</text>
+      <text x="48" y="175">Brisbane</text><text x="268" y="175">5905</text><text x="420" y="175">1857594</text>
+      <text x="48" y="215">Darwin</text><text x="268" y="215">112</text><text x="420" y="215">120900</text>
+      <text x="48" y="255">Hobart</text><text x="268" y="255">1357</text><text x="420" y="255">205556</text>
+    </g>
+  </g>
+</svg>

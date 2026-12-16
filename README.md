@@ -1,56 +1,83 @@
-# AI for Coding, Sprint 1: the prettytable project
+<p align="center">
+  <img src="docs/img/banner.svg" alt="prettytable sprint: beautiful tables in Python" width="100%">
+</p>
 
-This is the sprint project for AI for Coding. You will work on a real open source library, [prettytable](https://github.com/prettytable/prettytable), with Claude Code as the agent and you as the director. The work is split in four reviews of 45 minutes. Each review sets the agenda; you carry it out on your own time before the next one. The reviews are in ASSIGNMENT.md.
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/tests-430%20passing-2ea44f" alt="430 tests passing">
+  <img src="https://img.shields.io/badge/license-BSD--3--Clause-blue" alt="BSD-3-Clause license">
+</p>
 
-## The problem
+# prettytable, sprint fork
 
-prettytable renders tables as text, HTML, LaTeX, JSON and CSV. Its whole implementation lives in one module of 3,350 lines, too large for an agent to read in a single pass, so every change starts expensive. The GitHub repository has seventeen open issues, and one of them, #102, was solved once, merged, and reverted because it broke a downstream project.
+**Your data in tables worth looking at**: as text, HTML, LaTeX, MediaWiki, CSV or JSON.
 
-In two weeks you will:
+This is a practice fork of [prettytable](https://github.com/prettytable/prettytable), built during
+an *AI for Coding* sprint: a person directs and [Claude Code](https://claude.com/claude-code)
+executes, with specs, tests and hooks that keep the agent honest.
+It is not the official distribution; for production use `pip install prettytable`.
 
-1. Refactor the module into files small enough for an agent to read, without changing one of the 338 existing tests.
-2. Solve issue #102 spec first, with hooks that keep the agent honest, and write the procedure down as a skill.
-3. Solve two more issues with that skill, and review every change.
-4. Ship each solved issue as a pushed branch with a pull file, under a push guard you author yourself.
-5. Optional: solve two more issues in git worktrees, one session each, under a worktree guard you author yourself.
+## ✨ What's new
 
-## Layout
+| Change | What it does | Issue |
+|---|---|---|
+| `header_align` | Aligns headers independently from the body | [#102](https://github.com/prettytable/prettytable/issues/102) |
+| `header_vertical_char` and `TableStyle.DOKUWIKI` | A separate header separator and a DokuWiki style | [#145](https://github.com/prettytable/prettytable/issues/145) |
+| `first_col_is_header` | Renders the first column as a row header in HTML | [#38](https://github.com/prettytable/prettytable/issues/38) |
+| `divider_above` | Draws a divider above a row | [#265](https://github.com/prettytable/prettytable/issues/265) |
+| `from_html` fix | Rows with missing cells are padded correctly | [#474](https://github.com/prettytable/prettytable/issues/474) |
 
-The folder is prettytable at upstream commit 2a6cd4f, without the files the sprint does not use, with the course material next to the sources. Your first commit, in the Setup of R1, is the baseline the gates compare against.
+The single module of about 3,350 lines was also split into files of fewer than 600 lines,
+without breaking the names people already import.
+
+## 🚀 Try it
+
+```bash
+git clone https://github.com/jorgeduque-cell/prettytable-sprint.git
+cd prettytable-sprint
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
+pip install -e ".[tests]"
+```
+
+```python
+from prettytable import PrettyTable
+
+table = PrettyTable(["City", "Population"], header_align="l")
+table.align = "r"
+table.add_row(["Adelaide", 1158259])
+table.add_row(["Brisbane", 1857594])
+table.add_row(["Darwin", 120900], divider_above=True)
+print(table)
+```
 
 ```
-assignment/
-├── README.md            this file
-├── ASSIGNMENT.md        the four reviews, their setup, handouts and exercises, and the gates
-├── PRETTYTABLE.md       the library's own documentation
-├── src/prettytable/     the library, one module of 3,350 lines
-├── tests/               338 tests
-├── pyproject.toml
-├── evaluation/          the gates, for you; the agent is kept out of it, of handouts/ and of ASSIGNMENT.md
-└── handouts/
-    ├── r1/              three hooks, settings, a starter CLAUDE.md, two briefs
-    ├── r2/              for R2
-    └── r4/              for R4
++----------+------------+
+| City     | Population |
++----------+------------+
+| Adelaide |    1158259 |
+| Brisbane |    1857594 |
++----------+------------+
+|   Darwin |     120900 |
++----------+------------+
 ```
 
-The remote `upstream`, added in the Setup of R1, points at GitHub and is read only: the agent reads issues from it, nothing you do in this project pushes to GitHub. The remote `origin` is a bare repository on your disk, created in the Setup of R4.
+## 🛠️ Development
 
-## How the evaluation works
+```bash
+pip install mypy ruff
+pytest tests
+mypy src
+ruff check --no-fix src tests
+```
 
-The gates live in `evaluation/`: one pytest file, thirteen tests, and the acceptance tests we wrote for the three issues. You run them yourself, `pytest evaluation -m r1` after each review and `pytest evaluation` before you submit; exit 0 is approved. The instructor runs the same command on your submission. ASSIGNMENT.md lists what each gate checks.
+## 📚 Documentation
 
-The gates are yours, not the agent's. The handouts of R1 install three hooks, and from then on the agent works under them:
+- [PRETTYTABLE.md](PRETTYTABLE.md): the full library guide.
+- [docs/](docs): plans for the refactor and the issues.
+- [pulls/](pulls): a summary of each change.
 
-- `evaluation/`, `handouts/` and `ASSIGNMENT.md` are refused to it, reads included, and so is any search over the whole folder. The agent works from what you ask for, one task at a time; you paste the briefs.
-- Committed test files are read-only for it. New tests go in a new file under `tests/`, editable until it is committed.
-- A turn cannot end while mypy, ruff or the committed tests are red.
+## 🙌 Credits and license
 
-The starter CLAUDE.md tells the agent the same rules, so it refuses before a hook has to.
-
-## Submission
-
-Submission is individual, on the Academy site. At the end of the sprint:
-
-1. Run `pytest evaluation`. Every gate passes.
-2. Zip the whole folder, with `.git/` and `origin.git/` inside.
-3. Name the file as the Academy site specifies, `Sprint_01-Jane_Doe.zip`, and upload it there.
+prettytable was created by Luke Maurits and is maintained today by Hugo van Kemenade and its
+community. This fork keeps the [BSD-3-Clause](LICENSE) license.
